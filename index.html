@@ -3,10 +3,6 @@
 
 <head>
   
-  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
-  <script>
-   // eruda.init();
-  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="" />
@@ -888,6 +884,14 @@
         animation: none
       }
     }
+  
+    .col{display:flex;flex-direction:column;gap:14px}
+    .note{display:flex;align-items:center;gap:12px;background:var(--primaryContainer);color:var(--onPrimaryContainer);border-radius:18px;padding:14px 16px}
+    .chip.sel{background:var(--primary);color:var(--onPrimary)}
+    .leg{display:flex;flex-wrap:wrap;gap:8px}
+    .lg{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 10px;border-radius:100px;background:var(--surfaceContainerHigh);font-weight:600;font-size:13px;transition:opacity .2s}
+    .lg.off{opacity:.38}
+    .lg i{width:10px;height:10px;border-radius:50%}
   </style>
 </head>
 
@@ -904,6 +908,8 @@
       <path
                                                                                                                               d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" />
     </symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
     <symbol id="i-set" viewBox="0 0 24 24">
       <path
                                                                                                                               d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
@@ -977,7 +983,8 @@
             <use href="#i-cal" />
           </svg><span id="chip-m"></span><em id="chip-t">Auto</em></button>
       </div>
-      <div class="card">
+      <div id="entry" class="col">
+<div class="card">
         <div class="rowb"><span class="mut">Previous reading</span><b class="num" id="prev">—</b></div>
         <label class="field big" id="fld"><span>New meter reading</span>
           <div class="fin"><input id="new" type="number" step="0.1" inputmode="decimal"
@@ -1034,7 +1041,10 @@
         <button class="btn tonal full" id="share" onclick="shareNow()"><svg class="ic">
             <use href="#i-share" />
           </svg>Share image</button>
+        <button class="btn tonal full" id="rc" hidden onclick="cancelRegen()">Cancel regenerate</button>
       </div>
+      </div>
+      <div id="done" class="col" hidden></div>
     </section>
     
     <!-- HISTORY -->
@@ -1056,6 +1066,8 @@
     </section>
     
     <!-- SETTINGS -->
+    <section id="s-stats" class="screen"></section>
+
     <section id="s-set" class="screen">
       <div class="card">
         <h3>Property</h3>
@@ -1105,6 +1117,9 @@
     <button data-t="hist"><span class="pill"><svg class="ic">
           <use href="#i-hist" />
         </svg></span>History</button>
+    <button data-t="stats"><span class="pill"><svg class="ic">
+          <use href="#i-stats" />
+        </svg></span>Stats</button>
     <button data-t="set"><span class="pill"><svg class="ic">
           <use href="#i-set" />
         </svg></span>Settings</button>
@@ -1201,7 +1216,7 @@ const txGet=(s,k)=>tx(s,'readonly',o=>o.get(k)),txPut=(s,v)=>tx(s,'readwrite',o=
 
 // ── State ──────────────────────────────────────────────────────
 let cfg={id:'config',property:'My Property',tenant:'Tenant',rate:'6.5',rent:'5700',lastReading:'',billingMonth:'',billingYear:'',billTheme:'dark'};
-let photos={prev:null,curr:null},saved=false,hb={};
+let photos={prev:null,curr:null},saved=false,hb={},allBills=[],regen=null,sm='total',smo=-1,hid=new Set();
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 // Day ≤ 12 → bill is for last month; otherwise current month. Manual choice overrides.
 function autoMonth(){const n=new Date(),d=n.getDate(),m=n.getMonth(),y=n.getFullYear();return d<=12?(m===0?{month:MONTHS[11],year:y-1}:{month:MONTHS[m-1],year:y}):{month:MONTHS[m],year:y}}
@@ -1212,7 +1227,7 @@ let tt;function toast(m,k=''){const t=E('toast');t.textContent=m;t.className='sh
 function confirmBox(icon,title,text,ok,cb,bad){E('cf-i').innerHTML=`<use href="#i-${icon}"/>`;E('cf-t').textContent=title;E('cf-x').textContent=text;const b=E('cf-ok');b.textContent=ok;b.className='btn'+(bad?' bad':'');b.onclick=()=>{E('cf').classList.remove('open');cb&&cb()};E('cf').classList.add('open')}
 function refreshMeta(){
   E('b-prop').textContent=cfg.property;E('chip-m').textContent=monthLabel();E('chip-t').textContent=isManual()?'Manual':'Auto';
-  E('s-month').textContent=monthLabel();E('prev').textContent=cfg.lastReading?parseFloat(cfg.lastReading).toFixed(1)+' kWh':'—';update();
+  E('s-month').textContent=monthLabel();E('prev').textContent=(regen||cfg.lastReading)?pv().toFixed(1)+' kWh':'—';update();
 }
 
 // ── Month sheet ────────────────────────────────────────────────
@@ -1254,19 +1269,20 @@ function switchTab(t){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
   scrollTo({top:0,behavior:'instant'});
-  if(t==='hist')loadHistory();if(t==='set')populateSettings();
+  if(t==='hist')loadHistory();if(t==='set')populateSettings();if(t==='stats')renderStats();
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 
 // ── Bill calculation ───────────────────────────────────────────
 function getV(){
-  const raw=E('new').value,prev=parseFloat(cfg.lastReading)||0,curr=parseFloat(raw)||0;
+  const raw=E('new').value,prev=pv(),curr=parseFloat(raw)||0;
   const units=curr>prev?+(curr-prev).toFixed(1):0,rate=parseFloat(cfg.rate)||0,rent=parseFloat(cfg.rent)||0;
   const elec=+(units*rate).toFixed(2);
   return{raw,prev,curr,units,rate,rent,elec,total:Math.round(elec+rent),valid:raw!==''&&curr>prev};
 }
 function update(){
-  const v=getV(),has=v.raw!=='';
+  const v=getV(),has=v.raw!=='',cb=cycleBill();
+  E('entry').hidden=!!cb;E('done').hidden=!cb;if(cb){renderDone(cb);return}E('rc').hidden=!regen;
   E('fld').classList.toggle('bad',has&&!v.valid);
   E('err').hidden=!(has&&!v.valid);E('err').textContent='Must be higher than the previous reading ('+v.prev.toFixed(1)+').';
   E('sum').hidden=!v.valid;E('hint').hidden=v.valid||has;
@@ -1276,14 +1292,15 @@ function update(){
     E('s-el').textContent='Electricity ('+v.units.toFixed(1)+' × ₹'+cfg.rate+')';E('s-e').textContent=fmtINR(v.elec);E('s-r').textContent=fmtINR(v.rent);
   }
   E('save').disabled=!v.valid||saved;E('share').disabled=!v.valid;
-  E('save').querySelector('span').textContent=saved?'Saved':'Save bill';
+  E('save').querySelector('span').textContent=saved?'Saved':regen?'Update bill':'Save bill';
 }
 E('new').addEventListener('input',()=>{saved=false;update()});
 const curBill=()=>{const v=getV();return{month:monthLabel(),date:todayStr(),dateMs:Date.now(),property:cfg.property,tenant:cfg.tenant,prevReading:v.prev,currReading:v.curr,units:v.units,rate:parseFloat(cfg.rate),rent:v.rent,elecBill:v.elec,total:v.total,prevPhoto:photos.prev,photo:photos.curr}};
 async function saveBill(){
-  const v=getV();if(!v.valid)return;
-  await txPut('bills',curBill());cfg.lastReading=String(v.curr);await txPut('settings',cfg);
-  saved=true;refreshMeta();toast('Bill saved. Reading updated.');
+  const v=getV();if(!v.valid)return;const b=curBill();if(regen)b.id=regen.id;
+  await txPut('bills',b);cfg.lastReading=String(v.curr);await txPut('settings',cfg);
+  const was=!!regen;regen=null;E('new').value='';setPhoto('prev',b.photo||null);setPhoto('curr',null);saved=false;
+  await syncBills();toast(was?'Bill updated':'Bill saved. Reading updated.');
 }
 const shareNow=()=>doShare(curBill());
 
@@ -1362,7 +1379,7 @@ async function loadHistory(){
     <div class="stats"><div><small>Used</small>${(b.units||0).toFixed(1)} kWh</div><div><small>Electricity</small>${fmtINR(b.elecBill||0)}</div><div><small>Rent</small>${fmtINR(b.rent||0)}</div></div>
     <div class="acts"><button class="ib" aria-label="Share" onclick="event.stopPropagation();doShare(hb[${b.id}])">${ic('share')}</button><button class="ib bad" aria-label="Delete" onclick="event.stopPropagation();delBill(${b.id})">${ic('del')}</button></div></div>`}).join('');
 }
-const delBill=id=>confirmBox('del','Delete this bill?','It will be removed permanently.','Delete',async()=>{await txDel('bills',id);loadHistory();toast('Bill deleted')},true);
+const delBill=id=>confirmBox('del','Delete this bill?','It will be removed permanently.','Delete',async()=>{await txDel('bills',id);loadHistory();syncBills();toast('Bill deleted')},true);
 function showBill(id){
   const b=hb[id];if(!b)return;const p1=b.prevPhoto,p2=b.photo||b.currPhoto;
   E('sheet-b').innerHTML=`<h3>${esc(b.month)}</h3><p class="mut">${esc(b.property)} · ${esc(b.tenant)}</p>
@@ -1408,14 +1425,71 @@ E('imp').onchange=async e=>{
         await s(1,'Restoring settings…');cfg={...cfg,...d.settings,id:'config'};await txPut('settings',cfg);
         for(let i=0;i<d.bills.length;i++){const{id,...r}=d.bills[i];await txPut('bills',r);await s(i+2,'Restoring bill '+(i+1)+' of '+d.bills.length+'…')}
       });
-      refreshMeta();toast(d.bills.length+' bills imported');
+      await syncBills();toast(d.bills.length+' bills imported');
     });
   }catch(err){console.error(err);toast('Invalid or corrupt backup file','err')}
 };
 
+// ── Cycle status: one bill per billing month ─────────────────
+const pv=()=>regen?regen.prev:(parseFloat(cfg.lastReading)||0);
+const cycleBill=()=>regen?null:(allBills.find(b=>b.month===monthLabel())||null);
+async function syncBills(){allBills=(await txAll('bills')).sort((a,b)=>(b.dateMs||0)-(a.dateMs||0));refreshMeta()}
+function renderDone(b){
+  E('done').innerHTML=`<div class="note">${ic('ok')}<div><b>Bill generated for ${esc(b.month)}</b><div class="mut" style="color:inherit;opacity:.8">Created ${esc(b.date||'')}. A new bill opens with the next cycle.</div></div></div>
+  <div class="hero"><small>Total due · ${esc(b.month)}</small><b>${fmtINR(b.total)}</b></div>
+  <div class="tiles"><div class="tile rowb"><span class="mut">Meter ${(b.prevReading||0).toFixed(1)} → ${(b.currReading||0).toFixed(1)}</span><b class="num">${(b.units||0).toFixed(1)} kWh</b></div>
+  <div class="tile rowb"><span class="mut">Electricity (${(b.units||0).toFixed(1)} × ₹${b.rate||0})</span><b class="num">${fmtINR(b.elecBill||0)}</b></div>
+  <div class="tile rowb"><span class="mut">House rent</span><b class="num">${fmtINR(b.rent||0)}</b></div></div>
+  <div class="btns"><button class="btn full" onclick="doShare(cycleBill())">${ic('share')}Share image</button><button class="btn tonal full" onclick="regenerate()">${ic('refresh')}Regenerate bill</button></div>`;
+}
+function regenerate(){const b=cycleBill();if(!b)return;regen={id:b.id,prev:b.prevReading||0};setPhoto('prev',b.prevPhoto||null);setPhoto('curr',b.photo||null);E('new').value=b.currReading;saved=false;refreshMeta();toast('Editing the '+b.month+' bill')}
+function cancelRegen(){const b=allBills.find(x=>regen&&x.id===regen.id);regen=null;E('new').value='';if(b){setPhoto('prev',b.photo||null);setPhoto('curr',null)}refreshMeta()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)refreshMeta()});
+
+// ── Stats ──────────────────────────────────────────────────────
+const MET={total:['Total bill','total'],elec:['Electricity','elecBill'],units:['Units used','units']};
+const fv=(v,k)=>k==='units'?(+v).toFixed(1)+' kWh':fmtINR(v);
+const kfmt=v=>v>=1000?(v/1000).toFixed(v%1000?1:0)+'k':String(+v.toFixed(1));
+const setMet=m=>{sm=m;renderStats()},statMonth=i=>{smo=smo===i?-1:i;renderStats()},togYear=y=>{hid.has(y)?hid.delete(y):hid.add(y);renderStats()};
+function renderStats(){
+  const el=E('s-stats');
+  if(!allBills.length){el.innerHTML=`<div class="card empty">${ic('stats')}<div>No data yet. Save a few bills and your trends will show up here.</div></div>`;return}
+  const by={};allBills.forEach(b=>{const[m,y]=(b.month||'').split(' '),i=MONTHS.indexOf(m);if(i<0||!y)return;by[y]=by[y]||Array(12).fill(null);if(!by[y][i])by[y][i]=b});
+  const years=Object.keys(by).sort(),list=years.flatMap(y=>by[y].filter(Boolean)),key=MET[sm][1],n=list.length;
+  if(!n){el.innerHTML=`<div class="card empty">${ic('stats')}<div>No data yet.</div></div>`;return}
+  const sum=k=>list.reduce((a,b)=>a+(b[k]||0),0);
+  const max=Math.max(1,...list.filter(b=>!hid.has(b.month.split(' ')[1])).map(b=>b[key]||0));
+  const p=10**Math.floor(Math.log10(max/4)),step=Math.ceil(max/4/p)*p,top=step*4;
+  const W=340,H=230,L=44,R=12,T=14,B=28,X=i=>L+(W-L-R)*i/11,Y=v=>T+(H-T-B)*(1-v/top);
+  const PAL=['primary','error','onSurface','secondary','outline','onPrimaryContainer','onErrorContainer'];
+  const col=y=>'var(--'+PAL[years.indexOf(y)%PAL.length]+')',dash=y=>years.indexOf(y)>=3?' stroke-dasharray="6 4"':'';
+  let g='';
+  for(let k=0;k<=4;k++){const v=step*k,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--outlineVariant)"/><text x="${L-6}" y="${y+3}" text-anchor="end" fill="var(--onSurfaceVariant)" font-size="10">${kfmt(v)}</text>`}
+  MONTHS.forEach((m,i)=>{g+=`<text x="${X(i)}" y="${H-9}" text-anchor="middle" fill="var(--onSurfaceVariant)" font-size="10">${m.slice(0,1)}</text>`});
+  if(smo>=0)g+=`<line x1="${X(smo)}" x2="${X(smo)}" y1="${T}" y2="${H-B}" stroke="var(--outline)" stroke-dasharray="3 3"/>`;
+  years.forEach(y=>{if(hid.has(y))return;let d='',pen=false,dots='';
+    by[y].forEach((b,i)=>{if(!b){pen=false;return}const v=b[key]||0,x=X(i).toFixed(1),yy=Y(v).toFixed(1);d+=(pen?'L':'M')+x+' '+yy+' ';pen=true;dots+=`<circle cx="${x}" cy="${yy}" r="3.5" fill="${col(y)}"/>`});
+    g+=`<path d="${d}" fill="none" stroke="${col(y)}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"${dash(y)}/>${dots}`});
+  MONTHS.forEach((m,i)=>{g+=`<rect x="${X(i)-(W-L-R)/22}" y="${T}" width="${(W-L-R)/11}" height="${H-T-B}" fill="transparent" onclick="statMonth(${i})"/>`});
+  const leg=years.map(y=>`<button class="lg${hid.has(y)?' off':''}" onclick="togYear('${y}')"><i style="background:${col(y)}"></i>${y}</button>`).join('');
+  const rd=smo<0?'Tap a month on the chart to compare years.':`<b>${MONTHS[smo]}</b> · `+years.filter(y=>!hid.has(y)).map(y=>`${y}: ${by[y][smo]?fv(by[y][smo][key]||0,key):'—'}`).join(' · ');
+  const rent=sum('rent'),hi=list.reduce((a,b)=>b.total>a.total?b:a),lo=list.reduce((a,b)=>b.total<a.total?b:a);
+  let tr='Need 2 bills';if(n>1){const a=list[n-1].total,b=list[n-2].total,c=b?(a-b)/b*100:0;tr=(c>=0?'▲ ':'▼ ')+Math.abs(c).toFixed(1)+'% vs '+list[n-2].month}
+  const row=(l,v)=>`<div class="tile rowb"><span class="mut">${l}</span><b class="num">${v}</b></div>`;
+  const yr=years.slice().reverse().map(y=>{const bl=by[y].filter(Boolean),t=bl.reduce((a,b)=>a+b.total,0);return`<div class="tile rowb"><div><b>${y}</b><div class="mut">${bl.length} bill${bl.length>1?'s':''} · avg ${fmtINR(t/bl.length)}</div></div><b class="num">${fmtINR(t)}</b></div>`}).join('');
+  el.innerHTML=`<div class="hero"><small>Total rent paid · ${n} bill${n>1?'s':''}</small><b>${fmtINR(rent)}</b></div>
+  <div class="card"><h3>Monthly trend</h3>
+    <div class="leg">${['total','elec','units'].map(k=>`<button class="chip${sm===k?' sel':''}" onclick="setMet('${k}')">${MET[k][0]}</button>`).join('')}</div>
+    <p class="mut">${sm==='units'?'kWh':'₹'} per month, one line per year</p>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Monthly trend by year">${g}</svg>
+    <div class="leg">${leg}</div><div class="tile mut" style="color:var(--onSurface)">${rd}</div></div>
+  <div class="tiles">${row('Total billed',fmtINR(sum('total')))}${row('Electricity paid',fmtINR(sum('elecBill')))}${row('Average monthly bill',fmtINR(sum('total')/n))}${row('Average usage',(sum('units')/n).toFixed(1)+' kWh')}${row('Highest bill',fmtINR(hi.total)+' · '+hi.month)}${row('Lowest bill',fmtINR(lo.total)+' · '+lo.month)}${row('Latest trend',tr)}</div>
+  <div class="card"><h3>Year by year</h3><div class="tiles">${yr}</div></div>`;
+}
+
 // ── Init ───────────────────────────────────────────────────────
 (async()=>{
-  await openDB();const st=await txGet('settings','config');if(st)cfg={...cfg,...st};refreshMeta();
+  await openDB();const st=await txGet('settings','config');if(st)cfg={...cfg,...st};await syncBills();
   try{const b=(await txAll('bills')).sort((a,b)=>(b.dateMs||0)-(a.dateMs||0));if(b[0]&&b[0].photo)setPhoto('prev',b[0].photo)}catch{}
 })().catch(e=>{console.error(e);toast('Storage error','err')});
 
