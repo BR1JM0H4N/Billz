@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  
+  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+  <script>
+    eruda.init();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Billz" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Billz — Meter Billing</title>
+  <style>
+    :root {
+      --primary: var(--md-primary, #ACD299);
+      --onPrimary: var(--md-onPrimary, #173807);
+      --primaryContainer: var(--md-primaryContainer, #2F4F22);
+      --onPrimaryContainer: var(--md-onPrimaryContainer, #C7EEB3);
+      --secondary: var(--md-secondary, #BCCBB1);
+      --onSecondary: var(--md-onSecondary, #283421);
+      --secondaryContainer: var(--md-secondaryContainer, #3E4B37);
+      --onSecondaryContainer: var(--md-onSecondaryContainer, #D8E7CC);
+      --error: var(--md-error, #F2B8B5);
+      --onError: var(--md-onError, #601410);
+      --errorContainer: var(--md-errorContainer, #8C1D18);
+      --onErrorContainer: var(--md-onErrorContainer, #F9DEDC);
+      --surface: var(--md-surface, #11140F);
+      --onSurface: var(--md-onSurface, #E2E3DA);
+      --surfaceVariant: var(--md-surfaceVariant, #424940);
+      --onSurfaceVariant: var(--md-onSurfaceVariant, #C2C8BC);
+      --surfaceContainerLowest: var(--md-surfaceContainerLowest, #0C0F0A);
+      --surfaceContainerLow: var(--md-surfaceContainerLow, #191D16);
+      --surfaceContainer: var(--md-surfaceContainer, #1D211A);
+      --surfaceContainerHigh: var(--md-surfaceContainerHigh, #272B24);
+      --surfaceContainerHighest: var(--md-surfaceContainerHighest, #32362E);
+      --surfaceDim: var(--md-surfaceDim, #11140F);
+      --surfaceBright: var(--md-surfaceBright, #373B33);
+      --outline: var(--md-outline, #8C9387);
+      --outlineVariant: var(--md-outlineVariant, #424940);
+      color-scheme: dark;
+    }
+    
+    html {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    
+    * {
+      box-sizing: inherit;
+      -webkit-tap-highlight-color: transparent
+    }
+    
+    input[type="range"] {
+      pointer-events: none
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      pointer-events: auto
+    }
+    
+    input[type="range"]::-moz-range-thumb {
+      pointer-events: auto
+    }
+    
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--onSurface);
+      font: 400 15px/1.4 system-ui, Roboto, "Segoe UI", sans-serif
+    }
+    
+    input,
+    select,
+    button {
+      font: inherit;
+      color: inherit
+    }
+    
+    input {
+      -webkit-user-select: text;
+      user-select: text
+    }
+    
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none
+    }
+    
+    h3 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 500
+    }
+    
+    p {
+      margin: 0
+    }
+    
+    .ic {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+      flex: none
+    }
+    
+    .mut {
+      color: var(--onSurfaceVariant);
+      font-size: 13px
+    }
+    
+    .num {
+      font-variant-numeric: tabular-nums
+    }
+    
+    [hidden] {
+      display: none !important
+    }
+    
+    /* Header */
+    #hdr {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding-top: env(safe-area-inset-top);
+      pointer-events: none
+    }
+    
+    #hdr::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--surfaceContainerHigh);
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--surfaceContainerLowest) 70%, transparent);
+      opacity: var(--p, 0)
+    }
+    
+    #hin {
+      position: relative;
+      height: 168px
+    }
+    
+    #logo,
+    #ttl {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      will-change: transform
+    }
+    
+    #logo {
+      width: 72px;
+      height: 72px
+    }
+    
+    #ttl {
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 600;
+      white-space: nowrap
+    }
+    
+    #spacer {
+      height: calc(168px + env(safe-area-inset-top))
+    }
+    
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 8px 16px calc(120px + env(safe-area-inset-bottom));
+      min-height: calc(100dvh + 40px)
+    }
+    
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px
+    }
+    
+    .screen.on {
+      display: flex;
+      animation: in .3s ease
+    }
+    
+    @keyframes in {
+      from {
+        opacity: 0;
+        transform: translateY(10px)
+      }
+    }
+    
+    /* Components */
+    .card {
+      background: var(--surfaceContainer);
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+    
+    .card>h3 {
+      font-size: 16px;
+      font-weight: 600
+    }
+    
+    .rowb {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px
+    }
+    
+    .tile {
+      background: var(--surfaceContainerHigh);
+      border-radius: 18px;
+      padding: 14px 16px
+    }
+    
+    .tiles {
+      display: grid;
+      gap: 8px
+    }
+    
+    .tile .rowb b {
+      font-weight: 600
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: 100px;
+      background: var(--primary);
+      color: var(--onPrimary);
+      font-weight: 600;
+      transition: transform .12s, opacity .2s;
+      width: 100%
+    }
+    
+    .btn:active {
+      transform: scale(.96)
+    }
+    
+    .btn:disabled {
+      opacity: .38;
+      pointer-events: none
+    }
+    
+    .btn.tonal {
+      background: var(--secondaryContainer);
+      color: var(--onSecondaryContainer)
+    }
+    
+    .btn.bad {
+      background: var(--errorContainer);
+      color: var(--onErrorContainer)
+    }
+    
+    .btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+    
+    .btns .full {
+      grid-column: 1/-1
+    }
+    
+    .ib {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--secondaryContainer);
+      color: var(--onSecondaryContainer);
+      transition: transform .12s
+    }
+    
+    .ib:active {
+      transform: scale(.92)
+    }
+    
+    .ib.bad {
+      background: var(--errorContainer);
+      color: var(--onErrorContainer)
+    }
+    
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 16px 0 12px;
+      border-radius: 100px;
+      background: var(--secondaryContainer);
+      color: var(--onSecondaryContainer);
+      font-weight: 600;
+      transition: transform .12s
+    }
+    
+    .chip:active {
+      transform: scale(.96)
+    }
+    
+    .chip .ic {
+      width: 20px;
+      height: 20px
+    }
+    
+    .chip em {
+      font-style: normal;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--primaryContainer);
+      color: var(--onPrimaryContainer);
+      border-radius: 100px;
+      padding: 2px 8px
+    }
+    
+    .field {
+      display: block;
+      background: var(--surfaceContainerHigh);
+      border-radius: 18px;
+      padding: 10px 16px 8px;
+      outline: 2px solid transparent;
+      transition: outline-color .2s
+    }
+    
+    .field:focus-within {
+      outline-color: var(--primary)
+    }
+    
+    .field.bad {
+      outline-color: var(--error)
+    }
+    
+    .field span {
+      display: block;
+      font-size: 12px;
+      color: var(--onSurfaceVariant)
+    }
+    
+    .field input,
+    .field select {
+      width: 100%;
+      background: none;
+      border: 0;
+      outline: 0;
+      font-size: 17px;
+      padding: 4px 0;
+      min-width: 0
+    }
+    
+    .field select option {
+      background: var(--surfaceContainerHigh)
+    }
+    
+    .fin {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+    
+    .fin u {
+      text-decoration: none;
+      color: var(--onSurfaceVariant)
+    }
+    
+    .big input {
+      font-size: 34px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums
+    }
+    
+    .err {
+      color: var(--error);
+      font-size: 13px;
+      padding: 0 4px
+    }
+    
+    .hero {
+      background: var(--primary);
+      color: var(--onPrimary);
+      border-radius: 28px;
+      padding: 22px 24px
+    }
+    
+    .hero small {
+      font-size: 13px;
+      opacity: .8
+    }
+    
+    .hero b {
+      display: block;
+      font-size: 44px;
+      line-height: 1.1;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums
+    }
+    
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--onSurfaceVariant)
+    }
+    
+    .empty .ic {
+      width: 56px;
+      height: 56px;
+      color: var(--primary)
+    }
+    
+    .dz {
+      position: relative;
+      min-height: 150px;
+      border: 2px dashed var(--primary);
+      border-radius: 24px;
+      background: var(--primaryContainer);
+      color: var(--onPrimaryContainer);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      transition: transform .12s
+    }
+    
+    .dz:active {
+      transform: scale(.97)
+    }
+    
+    .dz .ic {
+      width: 44px;
+      height: 44px
+    }
+    
+    .dz img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: var(--surfaceContainerLowest)
+    }
+    
+    .dz .ib {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 34px;
+      height: 34px
+    }
+    
+    .dz:not(.has) img,
+    .dz:not(.has) .ib {
+      display: none
+    }
+    
+    .dz.has .ic,
+    .dz.has span {
+      display: none
+    }
+    
+    .dz.drag {
+      background: var(--secondaryContainer)
+    }
+    
+    .sw {
+      width: 52px;
+      height: 32px;
+      border-radius: 16px;
+      background: var(--surfaceVariant);
+      border: 2px solid var(--outline);
+      position: relative;
+      transition: .2s;
+      flex: none
+    }
+    
+    .sw::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--outline);
+      transition: .2s
+    }
+    
+    .sw.on {
+      background: var(--primary);
+      border-color: var(--primary)
+    }
+    
+    .sw.on::after {
+      left: 24px;
+      top: 4px;
+      width: 24px;
+      height: 24px;
+      background: var(--onPrimary)
+    }
+    
+    .hi {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--surfaceContainer);
+      border-radius: 28px;
+      padding: 18px 20px
+    }
+    
+    .hi .tot {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px
+    }
+    
+    .stats div {
+      background: var(--surfaceContainerHigh);
+      border-radius: 18px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums
+    }
+    
+    .stats small {
+      display: block;
+      font-weight: 400;
+      color: var(--onSurfaceVariant);
+      font-size: 12px
+    }
+    
+    .acts {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end
+    }
+    
+    /* Nav */
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--surfaceContainer);
+      border-radius: 28px 28px 0 0;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 8px calc(16px + env(safe-area-inset-bottom))
+    }
+    
+    nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      max-width: 160px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--onSurfaceVariant)
+    }
+    
+    nav .pill {
+      width: 64px;
+      height: 32px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      transition: background .2s
+    }
+    
+    nav button.on {
+      color: var(--onSurface)
+    }
+    
+    nav button.on .pill {
+      background: var(--secondaryContainer);
+      color: var(--onSecondaryContainer)
+    }
+    
+    /* Overlays */
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--surfaceContainerLowest) 70%, transparent);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px
+    }
+    
+    .scrim.open {
+      display: flex
+    }
+    
+    .scrim.end {
+      align-items: flex-end;
+      padding: 0
+    }
+    
+    .sheet {
+      background: var(--surfaceContainer);
+      border-radius: 28px 28px 0 0;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90dvh;
+      overflow: auto;
+      padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: up .3s ease
+    }
+    
+    @keyframes up {
+      from {
+        transform: translateY(100%)
+      }
+    }
+    
+    .grab {
+      width: 32px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--outline);
+      margin: 0 auto
+    }
+    
+    .dlg {
+      background: var(--surfaceContainerHigh);
+      border-radius: 28px;
+      padding: 24px;
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      text-align: center
+    }
+    
+    .dlg .ic {
+      width: 32px;
+      height: 32px;
+      color: var(--primary)
+    }
+    
+    .pop-ic {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primaryContainer);
+      color: var(--onPrimaryContainer);
+      display: grid;
+      place-items: center
+    }
+    
+    .pop-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 13px;
+      color: var(--onSurfaceVariant)
+    }
+    
+    .pop-row b {
+      color: var(--onSurface);
+      font-variant-numeric: tabular-nums
+    }
+    
+    #pop .dlg {
+      max-width: 320px
+    }
+    
+    #pop .dlg>p {
+      font-size: 14px;
+      color: var(--onSurfaceVariant);
+      min-height: 20px
+    }
+    
+    .yr {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-size: 18px
+    }
+    
+    .mg {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px
+    }
+    
+    .mb {
+      height: 44px;
+      border-radius: 100px;
+      background: var(--surfaceContainerHigh);
+      font-weight: 600
+    }
+    
+    .mb.sug {
+      box-shadow: inset 0 0 0 2px var(--primary)
+    }
+    
+    .mb.on {
+      background: var(--primary);
+      color: var(--onPrimary)
+    }
+    
+    #toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      margin: 0 auto;
+      max-width: 420px;
+      bottom: calc(104px + env(safe-area-inset-bottom));
+      z-index: 120;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-weight: 600;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: .25s;
+      background: var(--primaryContainer);
+      color: var(--onPrimaryContainer)
+    }
+    
+    #toast.show {
+      opacity: 1;
+      transform: none
+    }
+    
+    #toast.err {
+      background: var(--errorContainer);
+      color: var(--onErrorContainer)
+    }
+    
+    #ib {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      margin: 0 auto;
+      max-width: 520px;
+      bottom: calc(104px + env(safe-area-inset-bottom));
+      z-index: 60;
+      background: var(--surfaceContainerHighest);
+      border-radius: 24px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+    
+    #ib .t {
+      flex: 1;
+      min-width: 0
+    }
+    
+    #ib .btn {
+      width: auto;
+      min-height: 40px;
+      padding: 0 18px
+    }
+    
+    /* Progress bar (central popover) */
+    .pg-bar {
+      margin-top: 12px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%
+    }
+    
+    .ldr-glowing-progress-bar {
+      --s: var(--ldr-size, 48px);
+      --c: var(--primary);
+      --w: calc(var(--s) * 6);
+      position: relative;
+      width: var(--w);
+      height: calc(var(--s) / 12);
+      border-radius: var(--s);
+      background: color-mix(in srgb, var(--c) 14%, transparent)
+    }
+    
+    .ldr-glowing-progress-bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--c) 15%, transparent), var(--c));
+      box-shadow: 0 0 calc(var(--s) / 6) color-mix(in srgb, var(--c) 45%, transparent);
+      transform-origin: left;
+      transform: scaleX(var(--p, 0));
+      transition: transform .35s cubic-bezier(.4, 0, .2, 1), opacity .45s ease
+    }
+    
+    .ldr-glowing-progress-bar span {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--s) / -8);
+      width: calc(var(--s) / 4);
+      height: calc(var(--s) / 4);
+      margin-top: calc(var(--s) / -8);
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--c) 25%, var(--onSurface)) 0 30%, var(--c) 70%);
+      box-shadow: 0 0 calc(var(--s) / 6) calc(var(--s) / 20) var(--c), 0 0 calc(var(--s) / 2) calc(var(--s) / 8) color-mix(in srgb, var(--c) 40%, transparent);
+      transform: translateX(calc(var(--w) * var(--p, 0)));
+      transition: transform .35s cubic-bezier(.4, 0, .2, 1)
+    }
+    
+    .ldr-glowing-progress-bar.done::before {
+      opacity: 0
+    }
+    
+    .ldr-glowing-progress-bar.done span {
+      animation: ldr-glowing-progress-bar-burst .45s ease-out forwards
+    }
+    
+    @keyframes ldr-glowing-progress-bar-burst {
+      0% {
+        transform: translateX(var(--w)) scale(1);
+        opacity: 1
+      }
+      
+      40% {
+        transform: translateX(var(--w)) scale(1.7);
+        opacity: 1
+      }
+      
+      100% {
+        transform: translateX(var(--w)) scale(2.4);
+        opacity: 0
+      }
+    }
+    
+    @media (prefers-reduced-motion:reduce) {
+      .ldr-glowing-progress-bar.done span {
+        animation: none;
+        opacity: 0
+      }
+      
+      .screen.on,
+      .sheet {
+        animation: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-bolt" viewBox="0 0 24 24">
+      <path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66L13 3h1l-1 7h3.5c.49 0 .56.33.47.51L11 21z" />
+    </symbol>
+    <symbol id="i-bill" viewBox="0 0 24 24">
+      <path
+                                                                                                                              d="M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM19 19c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14zM9 7h6v2H9zm7 0h2v2h-2zm-7 3h6v2H9zm7 0h2v2h-2z" />
+    </symbol>
+    <symbol id="i-hist" viewBox="0 0 24 24">
+      <path
+                                                                                                                              d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" />
+    </symbol>
+    <symbol id="i-set" viewBox="0 0 24 24">
+      <path
+                                                                                                                              d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+    </symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3.2" />
+      <path
+                                                                                                                              d="M9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <path
+                                                                                                                              d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z" />
+    </symbol>
+    <symbol id="i-del" viewBox="0 0 24 24">
+      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+    </symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24">
+      <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+    </symbol>
+    <symbol id="i-dl" viewBox="0 0 24 24">
+      <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+    </symbol>
+    <symbol id="i-ul" viewBox="0 0 24 24">
+      <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" />
+    </symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24">
+      <path
+                                                                                                                              d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2zm-8 4H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z" />
+    </symbol>
+    <symbol id="i-img" viewBox="0 0 24 24">
+      <path
+                                                                                                                              d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
+    </symbol>
+    <symbol id="i-l" viewBox="0 0 24 24">
+      <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+    </symbol>
+    <symbol id="i-r" viewBox="0 0 24 24">
+      <path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+    </symbol>
+    <symbol id="i-save" viewBox="0 0 24 24">
+      <path
+                                                                                                                              d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z" />
+    </symbol>
+  </svg>
+  
+  <header id="hdr">
+    <div id="hin">
+      <svg id="logo" viewBox="0 0 72 72" aria-label="Billz logo">
+        <rect width="72" height="72" rx="22" fill="var(--primaryContainer)" />
+        <path d="M22 13h28a2 2 0 0 1 2 2v42l-4-3-4 3-4-3-4 3-4-3-4 3-4-3-4 3V15a2 2 0 0 1 2-2z"
+                                                                                                                                fill="var(--onPrimaryContainer)" />
+        <path d="M38 20 28 36h7l-2 11 10-16h-7z" fill="var(--primaryContainer)" />
+      </svg>
+      <div id="ttl">Billz</div>
+    </div>
+  </header>
+  <div id="spacer"></div>
+  
+  <main>
+    <!-- NEW BILL -->
+    <section id="s-bill" class="screen on">
+      <div class="rowb">
+        <div>
+          <div class="mut">Billing for</div>
+          <div id="b-prop" style="font-size:18px;font-weight:600"></div>
+        </div>
+        <button class="chip" onclick="openMonth()"><svg class="ic">
+            <use href="#i-cal" />
+          </svg><span id="chip-m"></span><em id="chip-t">Auto</em></button>
+      </div>
+      <div class="card">
+        <div class="rowb"><span class="mut">Previous reading</span><b class="num" id="prev">—</b></div>
+        <label class="field big" id="fld"><span>New meter reading</span>
+          <div class="fin"><input id="new" type="number" step="0.1" inputmode="decimal"
+                                                                                                                                    placeholder="0000.0" /><u>kWh</u>
+          </div>
+        </label>
+        <p class="err" id="err" hidden></p>
+      </div>
+      <div class="card empty" id="hint"><svg class="ic">
+          <use href="#i-bolt" />
+        </svg>
+        <div>Enter the new meter reading to see the bill.</div>
+      </div>
+      <div id="sum" class="tiles" hidden style="gap:14px">
+        <div class="hero"><small id="s-mon"></small><b id="s-tot"></b></div>
+        <div class="tiles">
+          <div class="tile rowb"><span class="mut" id="s-ul">Used</span><b class="num" id="s-u"></b></div>
+          <div class="tile rowb"><span class="mut" id="s-el">Electricity</span><b class="num" id="s-e"></b></div>
+          <div class="tile rowb"><span class="mut">House rent</span><b class="num" id="s-r"></b></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Meter photos <span class="mut" style="font-weight:400">(optional)</span></h3>
+        <div class="btns">
+          <div class="dz" id="dz-prev"><svg class="ic">
+              <use href="#i-cam" />
+            </svg><span>Previous meter</span><img alt="Previous meter" /><button class="ib bad" aria-label="Remove"><svg
+                                                                                                                                      class="ic">
+                <use href="#i-x" />
+              </svg></button></div>
+          <div class="dz" id="dz-curr"><svg class="ic">
+              <use href="#i-cam" />
+            </svg><span>Current meter</span><img alt="Current meter" /><button class="ib bad" aria-label="Remove"><svg
+                                                                                                                                      class="ic">
+                <use href="#i-x" />
+              </svg></button></div>
+        </div>
+        <input type="file" id="f-prev-cam" accept="image/*" capture="environment" hidden /><input type="file" id="f-prev-gal" accept="image/*"
+                                                                                                                                hidden /><input
+                                                                                                                                type="file"
+                                                                                                                                id="f-curr-cam"
+                                                                                                                                accept="image/*"
+                                                                                                                                capture="environment"
+                                                                                                                                hidden /><input
+                                                                                                                                type="file"
+                                                                                                                                id="f-curr-gal"
+                                                                                                                                accept="image/*"
+                                                                                                                                hidden />
+      </div>
+      <div class="btns">
+        <button class="btn full" id="save" onclick="saveBill()"><svg class="ic">
+            <use href="#i-save" />
+          </svg><span>Save bill</span></button>
+        <button class="btn tonal full" id="share" onclick="shareNow()"><svg class="ic">
+            <use href="#i-share" />
+          </svg>Share image</button>
+      </div>
+    </section>
+    
+    <!-- HISTORY -->
+    <section id="s-hist" class="screen">
+      <div class="rowb">
+        <div>
+          <h3>History</h3>
+          <div class="mut" id="h-count"></div>
+        </div><button class="chip" onclick="exportData()"><svg class="ic">
+            <use href="#i-ul" />
+          </svg>Export</button>
+      </div>
+      <div id="h-list" class="tiles" style="gap:12px"></div>
+      <div class="card empty" id="h-empty" hidden><svg class="ic">
+          <use href="#i-hist" />
+        </svg>
+        <div>No bills yet. Save your first bill and it will show up here.</div>
+      </div>
+    </section>
+    
+    <!-- SETTINGS -->
+    <section id="s-set" class="screen">
+      <div class="card">
+        <h3>Property</h3>
+        <label class="field"><span>Property name</span><input id="s-property" placeholder="My Property" /></label>
+        <label class="field"><span>Tenant name</span><input id="s-tenant" placeholder="Tenant" /></label>
+      </div>
+      <div class="card">
+        <h3>Rates</h3>
+        <label class="field"><span>Electricity rate (₹ per kWh)</span><input id="s-rate" type="number" step="0.1" inputmode="decimal"
+                                                                                                                                  placeholder="6.5" /></label>
+        <label class="field"><span>Monthly house rent (₹)</span><input id="s-rent" type="number" inputmode="decimal"
+                                                                                                                                  placeholder="5700" /></label>
+      </div>
+      <div class="card">
+        <h3>Meter</h3>
+        <label class="field"><span>Last meter reading (kWh)</span><input id="s-last" type="number" step="0.1" inputmode="decimal"
+                                                                                                                                  placeholder="0000.0" /></label>
+        <button class="tile rowb" onclick="openMonth()" style="width:100%;text-align:left"><span><span class="mut"
+                                                                                                                                    style="display:block">Billing
+              month</span><b id="s-month"></b></span><svg class="ic">
+            <use href="#i-r" />
+          </svg></button>
+        <button class="tile rowb" onclick="toggleTheme()" style="width:100%;text-align:left"><span><b>Light bill
+              image</b><span class="mut" style="display:block">Easier to read in chat</span></span><span class="sw"
+                                                                                                                                  id="sw"></span></button>
+      </div>
+      <button class="btn" onclick="saveSettings()"><svg class="ic">
+          <use href="#i-ok" />
+        </svg>Save settings</button>
+      <div class="card">
+        <h3>Backup</h3>
+        <p class="mut">Export bills and settings to one small file, then import it on any device.</p>
+        <div class="btns"><button class="btn tonal" onclick="exportData()"><svg class="ic">
+              <use href="#i-ul" />
+            </svg>Export</button><button class="btn tonal" onclick="E('imp').click()"><svg class="ic">
+              <use href="#i-dl" />
+            </svg>Import</button></div>
+        <input type="file" id="imp" accept=".mbz,.json,application/json,application/octet-stream" hidden />
+      </div>
+    </section>
+  </main>
+  
+  <nav>
+    <button class="on" data-t="bill"><span class="pill"><svg class="ic">
+          <use href="#i-bill" />
+        </svg></span>Bill</button>
+    <button data-t="hist"><span class="pill"><svg class="ic">
+          <use href="#i-hist" />
+        </svg></span>History</button>
+    <button data-t="set"><span class="pill"><svg class="ic">
+          <use href="#i-set" />
+        </svg></span>Settings</button>
+  </nav>
+  
+  <div id="toast" role="status"></div>
+  
+  <div id="pop" class="scrim">
+    <div class="dlg" role="dialog" aria-live="polite">
+      <div class="pop-ic"><svg class="ic">
+          <use id="pop-i" href="#i-bolt" />
+        </svg></div>
+      <h3 id="pop-t"></h3>
+      <p id="pop-d"></p>
+      <div class="pg-bar" id="pgBar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"
+                                                                                                                              aria-valuenow="0">
+        <div class="ldr-glowing-progress-bar" id="pgGlow" aria-hidden="true"><span></span></div>
+      </div>
+      <div class="pop-row"><span id="pop-s"></span><b id="pop-pc">0%</b></div>
+    </div>
+  </div>
+  
+  <div id="sheet" class="scrim end" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div id="sheet-b"></div>
+    </div>
+  </div>
+  
+  <div id="cf" class="scrim">
+    <div class="dlg"><svg class="ic" id="cf-i">
+        <use href="#i-del" />
+      </svg>
+      <h3 id="cf-t"></h3>
+      <p class="mut" id="cf-x"></p>
+      <div class="btns" style="width:100%"><button class="btn tonal"
+                                                                                                                                onclick="E('cf').classList.remove('open')">Cancel</button><button
+                                                                                                                                class="btn"
+                                                                                                                                id="cf-ok"></button>
+      </div>
+    </div>
+  </div>
+  
+  <div id="ib" hidden>
+    <div class="t"><b>Install Billz</b>
+      <div class="mut">Works offline, no app store.</div>
+    </div><button class="btn tonal" id="ib-x">Not now</button><button class="btn" id="ib-go">Install</button>
+  </div>
+  
+  
+  <script>
+    const E=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),tick=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtINR=n=>'₹'+new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const css=getComputedStyle(document.documentElement),C=n=>css.getPropertyValue('--'+n).trim();
+document.querySelector('meta[name=theme-color]').content=C('surface');
+
+// ── Collapsing header ──────────────────────────────────────────
+const hdr=E('hdr'),hin=E('hin'),logo=E('logo'),ttl=E('ttl');let raf=0;
+const lerp=(a,b,t)=>a+(b-a)*t;
+function layout(){
+  raf=0;const p=Math.min(1,Math.max(0,scrollY/90)),W=innerWidth,tw=ttl.offsetWidth;
+  hin.style.height=lerp(168,64,p)+'px';hdr.style.setProperty('--p',p);
+  const rowW=40+10+tw*.75,x0=(W-rowW)/2;
+  const lx=lerp((W-72)/2,x0,p),ly=lerp(18,12,p),ls=lerp(1,40/72,p);
+  const tx=lerp((W-tw)/2,x0+50,p),ty=lerp(100,(64-34*.75)/2,p),ts=lerp(1,.75,p);
+  logo.style.transform=`translate(${lx}px,${ly}px) scale(${ls})`;
+  ttl.style.transform=`translate(${tx}px,${ty}px) scale(${ts})`;
+}
+const req=()=>{if(!raf)raf=requestAnimationFrame(layout)};
+addEventListener('scroll',req,{passive:true});addEventListener('resize',req);layout();
+
+// ── Central progress popover ───────────────────────────────────
+const bar=E('pgBar'),glow=E('pgGlow');
+function fitBar(){const s=Math.max(24,Math.min(48,Math.floor((bar.clientWidth-8)/6)));glow.style.setProperty('--ldr-size',s+'px')}
+function setProgress(done,total){const f=total>0?Math.min(1,Math.max(0,done/total)):0;glow.style.setProperty('--p',f.toFixed(4));bar.setAttribute('aria-valuenow',String(Math.round(f*100)))}
+function resetProgress(){glow.classList.remove('done');fitBar();glow.style.transition='none';setProgress(0,1);void glow.offsetWidth;glow.style.transition=''}
+function finishProgress(){glow.classList.add('done')}
+async function run(title,icon,total,fn){
+  E('pop-t').textContent=title;E('pop-i').setAttribute('href','#i-'+icon);E('pop-d').textContent='Starting…';
+  E('pop').classList.add('open');resetProgress();
+  const step=async(n,detail)=>{setProgress(n,total);E('pop-d').textContent=detail;E('pop-s').textContent=n>=total?'Finished':'Step '+(n+1)+' of '+total;E('pop-pc').textContent=Math.round(n/total*100)+'%';await tick()};
+  await step(0,'Starting…');
+  try{const r=await fn(step);await step(total,'Done');finishProgress();await sleep(550);return r}
+  finally{E('pop').classList.remove('open')}
+}
+
+// ── IndexedDB ──────────────────────────────────────────────────
+let db;
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('MeterBillingDB',2);r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'id'});if(!d.objectStoreNames.contains('bills'))d.createObjectStore('bills',{keyPath:'id',autoIncrement:true})};r.onsuccess=e=>{db=e.target.result;res()};r.onerror=e=>rej(e.target.error)});
+const tx=(s,m,f)=>new Promise((r,j)=>{const q=f(db.transaction(s,m).objectStore(s));q.onsuccess=()=>r(q.result);q.onerror=j});
+const txGet=(s,k)=>tx(s,'readonly',o=>o.get(k)),txPut=(s,v)=>tx(s,'readwrite',o=>o.put(v)),txDel=(s,k)=>tx(s,'readwrite',o=>o.delete(k)),txAll=s=>tx(s,'readonly',o=>o.getAll()),txClr=s=>tx(s,'readwrite',o=>o.clear());
+
+// ── State ──────────────────────────────────────────────────────
+let cfg={id:'config',property:'My Property',tenant:'Tenant',rate:'6.5',rent:'5700',lastReading:'',billingMonth:'',billingYear:'',billTheme:'dark'};
+let photos={prev:null,curr:null},saved=false,hb={};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+// Day ≤ 12 → bill is for last month; otherwise current month. Manual choice overrides.
+function autoMonth(){const n=new Date(),d=n.getDate(),m=n.getMonth(),y=n.getFullYear();return d<=12?(m===0?{month:MONTHS[11],year:y-1}:{month:MONTHS[m-1],year:y}):{month:MONTHS[m],year:y}}
+const isManual=()=>!!(cfg.billingMonth&&cfg.billingYear);
+const monthLabel=()=>{if(isManual())return cfg.billingMonth+' '+cfg.billingYear;const a=autoMonth();return a.month+' '+a.year};
+const todayStr=()=>new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+let tt;function toast(m,k=''){const t=E('toast');t.textContent=m;t.className='show '+k;clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)}
+function confirmBox(icon,title,text,ok,cb,bad){E('cf-i').innerHTML=`<use href="#i-${icon}"/>`;E('cf-t').textContent=title;E('cf-x').textContent=text;const b=E('cf-ok');b.textContent=ok;b.className='btn'+(bad?' bad':'');b.onclick=()=>{E('cf').classList.remove('open');cb&&cb()};E('cf').classList.add('open')}
+function refreshMeta(){
+  E('b-prop').textContent=cfg.property;E('chip-m').textContent=monthLabel();E('chip-t').textContent=isManual()?'Manual':'Auto';
+  E('s-month').textContent=monthLabel();E('prev').textContent=cfg.lastReading?parseFloat(cfg.lastReading).toFixed(1)+' kWh':'—';update();
+}
+
+// ── Month sheet ────────────────────────────────────────────────
+let sy=new Date().getFullYear();
+function openMonth(){sy=isManual()?+cfg.billingYear:autoMonth().year;renderMonth();E('sheet').classList.add('open')}
+function closeSheet(){E('sheet').classList.remove('open')}
+function renderMonth(){
+  const a=autoMonth();
+  E('sheet-b').innerHTML=`<h3>Billing month</h3><p class="mut">Today suggests ${a.month} ${a.year}. Tap a month to override.</p>
+  <div class="yr"><button class="ib" onclick="sy--;renderMonth()">${ic('l')}</button><b class="num">${sy}</b><button class="ib" onclick="sy++;renderMonth()">${ic('r')}</button></div>
+  <div class="mg">${MONTHS.map((m,i)=>`<button class="mb${isManual()&&cfg.billingMonth===m&&+cfg.billingYear===sy?' on':''}${m===a.month&&sy===a.year?' sug':''}" onclick="pickMonth(${i})">${m.slice(0,3)}</button>`).join('')}</div>
+  <div class="btns"><button class="btn tonal" onclick="autoM()">Use automatic</button><button class="btn" onclick="closeSheet()">Done</button></div>`;
+}
+function pickMonth(i){cfg.billingMonth=MONTHS[i];cfg.billingYear=String(sy);txPut('settings',cfg);refreshMeta();renderMonth()}
+function autoM(){cfg.billingMonth=cfg.billingYear='';txPut('settings',cfg);refreshMeta();closeSheet();toast('Billing month set to automatic')}
+
+// ── Photos (tap, or drop on desktop) ───────────────────────────
+function compressImage(file,maxW=1400,q=.78){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(u);const s=Math.min(1,maxW/img.width),w=Math.round(img.width*s),h=Math.round(img.height*s),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
+function setPhoto(w,b64){photos[w]=b64;const d=E('dz-'+w);d.classList.toggle('has',!!b64);d.querySelector('img').src=b64||''}
+async function addPhoto(w,f){
+  if(!f||!f.type.startsWith('image/'))return;
+  const b=await run('Adding photo','cam',2,async s=>{await s(0,'Reading image…');const r=await compressImage(f);await s(1,'Compressing…');return r});
+  if(b)setPhoto(w,b);else toast('Could not read that image','err');
+}
+function pickPhoto(w){
+  E('sheet-b').innerHTML=`<h3>Add ${w==='prev'?'previous':'current'} meter photo</h3><div class="btns"><button class="btn tonal" onclick="closeSheet();E('f-${w}-cam').click()">${ic('cam')}Camera</button><button class="btn tonal" onclick="closeSheet();E('f-${w}-gal').click()">${ic('img')}Gallery</button></div>`;
+  E('sheet').classList.add('open');
+}
+['prev','curr'].forEach(w=>{
+  const d=E('dz-'+w);
+  d.addEventListener('click',e=>{if(e.target.closest('.ib')){setPhoto(w,null);e.stopPropagation()}else pickPhoto(w)});
+  ['cam','gal'].forEach(k=>{const f=E('f-'+w+'-'+k);f.onchange=()=>{addPhoto(w,f.files[0]);f.value=''}});
+  d.ondragover=e=>{e.preventDefault();d.classList.add('drag')};d.ondragleave=()=>d.classList.remove('drag');
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('drag');addPhoto(w,e.dataTransfer.files[0])};
+});
+
+// ── Tabs ───────────────────────────────────────────────────────
+function switchTab(t){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
+  scrollTo({top:0,behavior:'instant'});
+  if(t==='hist')loadHistory();if(t==='set')populateSettings();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
+
+// ── Bill calculation ───────────────────────────────────────────
+function getV(){
+  const raw=E('new').value,prev=parseFloat(cfg.lastReading)||0,curr=parseFloat(raw)||0;
+  const units=curr>prev?+(curr-prev).toFixed(1):0,rate=parseFloat(cfg.rate)||0,rent=parseFloat(cfg.rent)||0;
+  const elec=+(units*rate).toFixed(2);
+  return{raw,prev,curr,units,rate,rent,elec,total:Math.round(elec+rent),valid:raw!==''&&curr>prev};
+}
+function update(){
+  const v=getV(),has=v.raw!=='';
+  E('fld').classList.toggle('bad',has&&!v.valid);
+  E('err').hidden=!(has&&!v.valid);E('err').textContent='Must be higher than the previous reading ('+v.prev.toFixed(1)+').';
+  E('sum').hidden=!v.valid;E('hint').hidden=v.valid||has;
+  if(v.valid){
+    E('s-mon').textContent='Total due · '+monthLabel();E('s-tot').textContent=fmtINR(v.total);
+    E('s-ul').textContent='Used';E('s-u').textContent=v.units.toFixed(1)+' kWh';
+    E('s-el').textContent='Electricity ('+v.units.toFixed(1)+' × ₹'+cfg.rate+')';E('s-e').textContent=fmtINR(v.elec);E('s-r').textContent=fmtINR(v.rent);
+  }
+  E('save').disabled=!v.valid||saved;E('share').disabled=!v.valid;
+  E('save').querySelector('span').textContent=saved?'Saved':'Save bill';
+}
+E('new').addEventListener('input',()=>{saved=false;update()});
+const curBill=()=>{const v=getV();return{month:monthLabel(),date:todayStr(),dateMs:Date.now(),property:cfg.property,tenant:cfg.tenant,prevReading:v.prev,currReading:v.curr,units:v.units,rate:parseFloat(cfg.rate),rent:v.rent,elecBill:v.elec,total:v.total,prevPhoto:photos.prev,photo:photos.curr}};
+async function saveBill(){
+  const v=getV();if(!v.valid)return;
+  await txPut('bills',curBill());cfg.lastReading=String(v.curr);await txPut('settings',cfg);
+  saved=true;refreshMeta();toast('Bill saved. Reading updated.');
+}
+const shareNow=()=>doShare(curBill());
+
+// ── Bill image (colours come from the theme variables) ─────────
+const hx=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const mix=(a,b,t)=>'#'+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+async function drawBill(bill,s){
+  const light=cfg.billTheme==='light',F='system-ui,Roboto,"Segoe UI",sans-serif';
+  const T=light?{bg:C('onSurface'),tile:mix(C('onSurface'),C('outline'),.3),tx:C('surface'),mu:C('surfaceVariant'),ac:C('primaryContainer'),on:C('onPrimaryContainer')}
+               :{bg:C('surface'),tile:C('surfaceContainerHigh'),tx:C('onSurface'),mu:C('onSurfaceVariant'),ac:C('primary'),on:C('onPrimary')};
+  await s(1,'Loading photos…');
+  const pi=await loadImg(bill.prevPhoto),ci=await loadImg(bill.photo||bill.currPhoto),hp=!!(pi||ci);
+  await s(2,'Drawing bill…');
+  const W=1080,P=64,CW=W-P*2,HD=300,MT=300,PH=hp?540:0,RW=124,TT=240,FT=110,H=HD+MT+PH+RW*2+TT+FT;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle=T.bg;c.fillRect(0,0,W,H);
+  c.fillStyle=C('primaryContainer');c.fillRect(0,0,W,HD);c.textBaseline='alphabetic';
+  c.fillStyle=C('onPrimaryContainer');c.font='600 26px '+F;c.fillText('Electricity + rent bill',P,84);
+  c.font='700 64px '+F;let pt=bill.property||'My Property';while(c.measureText(pt).width>CW&&pt.length>3)pt=pt.slice(0,-1);c.fillText(pt,P,170);
+  c.font='400 30px '+F;c.fillText('Tenant: '+(bill.tenant||'Tenant'),P,222);
+  c.textAlign='right';c.font='600 30px '+F;c.fillText(bill.month||'',W-P,84);c.font='400 24px '+F;c.fillText(bill.date||'',W-P,122);c.textAlign='left';
+  // meter
+  let y=HD+40;const tw=(CW-90)/2;
+  [['Previous',bill.prevReading,P],['Current',bill.currReading,P+tw+90]].forEach(([l,v,x],i)=>{
+    rr(c,x,y,tw,150,32);c.fillStyle=T.tile;c.fill();
+    c.fillStyle=T.mu;c.font='500 24px '+F;c.fillText(l+' reading',x+28,y+44);
+    c.fillStyle=i?T.tx:T.mu;c.font='700 60px '+F;c.fillText((v||0).toFixed(1),x+28,y+116);
+  });
+  c.fillStyle=T.ac;c.font='700 48px '+F;c.textAlign='center';c.fillText('→',P+tw+45,y+94);c.textAlign='left';
+  const ut='+ '+(bill.units||0).toFixed(1)+' kWh used';c.font='600 28px '+F;const uw=c.measureText(ut).width+64;
+  rr(c,(W-uw)/2,y+184,uw,64,32);c.fillStyle=T.ac;c.fill();c.fillStyle=T.on;c.textAlign='center';c.fillText(ut,W/2,y+226);c.textAlign='left';
+  y=HD+MT;
+  if(hp){
+    const pw=(CW-20)/2,ph=PH-120;
+    [[pi,P,'Previous meter'],[ci,P+pw+20,'Current meter']].forEach(([im,x,l])=>{
+      rr(c,x,y+20,pw,ph,28);c.fillStyle=T.tile;c.fill();
+      if(im){c.save();rr(c,x,y+20,pw,ph,28);c.clip();const k=Math.min(pw/im.width,ph/im.height),w=im.width*k,h=im.height*k;c.drawImage(im,x+(pw-w)/2,y+20+(ph-h)/2,w,h);c.restore()}
+      c.fillStyle=T.mu;c.font='500 24px '+F;c.textAlign='center';c.fillText(l,x+pw/2,y+ph+66);c.textAlign='left';
+    });
+    y+=PH;
+  }
+  [['Electricity',(bill.units||0).toFixed(1)+' units × ₹'+(bill.rate||0)+' per kWh',fmtINR(bill.elecBill||0)],['House rent','Monthly rent',fmtINR(bill.rent||0)]].forEach(([a,b,v])=>{
+    rr(c,P,y+8,CW,RW-16,32);c.fillStyle=T.tile;c.fill();
+    c.fillStyle=T.tx;c.font='600 32px '+F;c.fillText(a,P+32,y+56);c.fillStyle=T.mu;c.font='400 24px '+F;c.fillText(b,P+32,y+90);
+    c.fillStyle=T.tx;c.font='700 36px '+F;c.textAlign='right';c.fillText(v,W-P-32,y+72);c.textAlign='left';y+=RW;
+  });
+  rr(c,P,y+20,CW,TT-40,44);c.fillStyle=T.ac;c.fill();
+  c.fillStyle=T.on;c.font='600 28px '+F;c.fillText('Total due',P+40,y+86);c.font='400 24px '+F;c.fillText(bill.month||'',P+40,y+124);
+  c.font='700 72px '+F;c.textAlign='right';c.fillText(fmtINR(bill.total),W-P-40,y+142);c.textAlign='left';y+=TT;
+  c.fillStyle=T.mu;c.font='400 22px '+F;c.fillText('Made with Billz',P,y+64);c.textAlign='right';c.fillText(bill.date||'',W-P,y+64);
+  return cv;
+}
+async function doShare(bill){
+  try{
+    const{blob,fname}=await run('Creating bill image','bill',4,async s=>{
+      await s(0,'Preparing…');const cv=await drawBill(bill,s);
+      await s(3,'Encoding image…');const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
+      return{blob,fname:'bill-'+((bill.month||'').replace(/\s+/g,'-')||'meter')+'.jpg'};
+    });
+    const f=new File([blob],fname,{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:'Bill — '+bill.month,text:bill.property+' – bill for '+bill.month+'\nTotal: '+fmtINR(bill.total)});return}catch(e){if(e.name==='AbortError')return}
+    }
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname;a.click();URL.revokeObjectURL(u);toast('Bill image downloaded');
+  }catch(e){console.error(e);toast('Could not create the image','err')}
+}
+
+// ── History ────────────────────────────────────────────────────
+async function loadHistory(){
+  const bills=(await txAll('bills')).sort((a,b)=>(b.dateMs||0)-(a.dateMs||0));
+  E('h-count').textContent=bills.length+' saved bill'+(bills.length===1?'':'s');E('h-empty').hidden=bills.length>0;hb={};
+  E('h-list').innerHTML=bills.map(b=>{hb[b.id]=b;return`<div class="hi" onclick="showBill(${b.id})">
+    <div class="rowb"><div><b style="font-size:17px">${esc(b.month||'—')}</b><div class="mut">${esc(b.date||'')}</div></div><div class="tot">${fmtINR(b.total)}</div></div>
+    <div class="stats"><div><small>Used</small>${(b.units||0).toFixed(1)} kWh</div><div><small>Electricity</small>${fmtINR(b.elecBill||0)}</div><div><small>Rent</small>${fmtINR(b.rent||0)}</div></div>
+    <div class="acts"><button class="ib" aria-label="Share" onclick="event.stopPropagation();doShare(hb[${b.id}])">${ic('share')}</button><button class="ib bad" aria-label="Delete" onclick="event.stopPropagation();delBill(${b.id})">${ic('del')}</button></div></div>`}).join('');
+}
+const delBill=id=>confirmBox('del','Delete this bill?','It will be removed permanently.','Delete',async()=>{await txDel('bills',id);loadHistory();toast('Bill deleted')},true);
+function showBill(id){
+  const b=hb[id];if(!b)return;const p1=b.prevPhoto,p2=b.photo||b.currPhoto;
+  E('sheet-b').innerHTML=`<h3>${esc(b.month)}</h3><p class="mut">${esc(b.property)} · ${esc(b.tenant)}</p>
+  <div class="tiles" style="margin-top:12px"><div class="tile rowb"><span class="mut">Meter ${(b.prevReading||0).toFixed(1)} → ${(b.currReading||0).toFixed(1)}</span><b class="num">${(b.units||0).toFixed(1)} kWh</b></div>
+  <div class="tile rowb"><span class="mut">Electricity (${(b.units||0).toFixed(1)} × ₹${b.rate||0})</span><b class="num">${fmtINR(b.elecBill||0)}</b></div>
+  <div class="tile rowb"><span class="mut">House rent</span><b class="num">${fmtINR(b.rent||0)}</b></div></div>
+  <div class="hero"><small>Total due</small><b>${fmtINR(b.total)}</b></div>
+  ${p1||p2?`<div class="btns">${p1?`<img src="${p1}" style="width:100%;border-radius:18px;max-height:140px;object-fit:contain;background:var(--surfaceContainerLowest)"/>`:''}${p2?`<img src="${p2}" style="width:100%;border-radius:18px;max-height:140px;object-fit:contain;background:var(--surfaceContainerLowest)"/>`:''}</div>`:''}
+  <div class="btns"><button class="btn tonal full" onclick="closeSheet();doShare(hb[${id}])">${ic('share')}Share image</button></div>`;
+  E('sheet').classList.add('open');
+}
+
+// ── Settings ───────────────────────────────────────────────────
+function populateSettings(){
+  E('s-property').value=cfg.property;E('s-tenant').value=cfg.tenant;E('s-rate').value=cfg.rate;E('s-rent').value=cfg.rent;E('s-last').value=cfg.lastReading;
+  E('sw').classList.toggle('on',cfg.billTheme==='light');
+}
+async function saveSettings(){
+  cfg.property=E('s-property').value||'My Property';cfg.tenant=E('s-tenant').value||'Tenant';cfg.rate=E('s-rate').value||'6.5';cfg.rent=E('s-rent').value||'5700';cfg.lastReading=E('s-last').value;
+  await txPut('settings',cfg);refreshMeta();toast('Settings saved');
+}
+function toggleTheme(){cfg.billTheme=cfg.billTheme==='light'?'dark':'light';txPut('settings',cfg);E('sw').classList.toggle('on',cfg.billTheme==='light');toast(cfg.billTheme==='light'?'Bill image: light':'Bill image: dark')}
+
+// ── Backup ─────────────────────────────────────────────────────
+async function gzip(str){const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
+async function gunzip(buf){const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(new Uint8Array(buf));w.close();return new Response(ds.readable).text()}
+async function exportData(){
+  try{await run('Exporting backup','ul',3,async s=>{
+    await s(0,'Collecting bills…');const bills=await txAll('bills'),json=JSON.stringify({exportedAt:new Date().toISOString(),appVersion:3,settings:cfg,bills});
+    await s(1,'Compressing…');const z=await gzip(json);
+    await s(2,'Saving file…');const u=URL.createObjectURL(new Blob([z],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download='meter-billing-'+new Date().toISOString().slice(0,10)+'.mbz';a.click();URL.revokeObjectURL(u);
+  });toast('Backup exported')}catch(e){console.error(e);toast('Export failed','err')}
+}
+E('imp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const h=new Uint8Array(await f.slice(0,2).arrayBuffer());
+    const d=JSON.parse(h[0]===0x1f&&h[1]===0x8b?await gunzip(await f.arrayBuffer()):await f.text());
+    if(!d.settings||!Array.isArray(d.bills))throw 0;
+    confirmBox('dl','Import this backup?','Replace all current data with '+d.bills.length+' bills from '+((d.exportedAt||'').slice(0,10)||'this file')+'.','Import',async()=>{
+      await run('Importing backup','dl',d.bills.length+2,async s=>{
+        await s(0,'Clearing current data…');await txClr('settings');await txClr('bills');
+        await s(1,'Restoring settings…');cfg={...cfg,...d.settings,id:'config'};await txPut('settings',cfg);
+        for(let i=0;i<d.bills.length;i++){const{id,...r}=d.bills[i];await txPut('bills',r);await s(i+2,'Restoring bill '+(i+1)+' of '+d.bills.length+'…')}
+      });
+      refreshMeta();toast(d.bills.length+' bills imported');
+    });
+  }catch(err){console.error(err);toast('Invalid or corrupt backup file','err')}
+};
+
+// ── Init ───────────────────────────────────────────────────────
+(async()=>{
+  await openDB();const st=await txGet('settings','config');if(st)cfg={...cfg,...st};refreshMeta();
+  try{const b=(await txAll('bills')).sort((a,b)=>(b.dateMs||0)-(a.dateMs||0));if(b[0]&&b[0].photo)setPhoto('prev',b[0].photo)}catch{}
+})().catch(e=>{console.error(e);toast('Storage error','err')});
+
+// ── PWA ────────────────────────────────────────────────────────
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+let dp=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;setTimeout(()=>{if(!localStorage.getItem('billz-install-dismissed'))E('ib').hidden=false},3000)});
+E('ib-go').onclick=async()=>{E('ib').hidden=true;if(!dp)return;dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted')toast('Billz installed');dp=null};
+E('ib-x').onclick=()=>{E('ib').hidden=true;localStorage.setItem('billz-install-dismissed','1')};
+addEventListener('appinstalled',()=>{E('ib').hidden=true;dp=null});
+  </script>
+</body>
+
+</html>
